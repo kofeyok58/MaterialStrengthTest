@@ -1,0 +1,166 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.*?>
+<?import javafx.scene.control.*?>
+<?import javafx.scene.layout.*?>
+<?import javafx.scene.shape.*?>
+
+<VBox prefHeight="700" prefWidth="1000" spacing="20" style="-fx-background-color: #f0f0f0;" xmlns="http://javafx.com/javafx/17.0.12" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.materialStrengthTest.controllers.MainController">
+
+    <padding><Insets bottom="20" left="20" right="20" top="20" /></padding>
+
+<!--    <Label text="Стенд испытания прочности материалов"-->
+<!--           style="-fx-font-size: 24px; -fx-font-weight: bold; -fx-text-fill: #333;">-->
+<!--        <padding><Insets bottom="10"/></padding>-->
+<!--    </Label>-->
+
+    <HBox spacing="30" VBox.vgrow="ALWAYS">
+        <!-- Левая панель управления -->
+        <VBox prefWidth="350" spacing="15">
+<!--            <Label text="Панель материалов:"-->
+<!--                   style="-fx-font-size: 16px; -fx-font-weight: bold;"/>-->
+
+            <VBox spacing="10" style="-fx-padding: 15; -fx-background-color: white; -fx-border-color: #ddd; -fx-border-radius: 5;">
+                <VBox spacing="5">
+                    <Label text="Текущий материал:" />
+                    <Label fx:id="currentMaterialLabel" style="-fx-font-weight: bold; -fx-text-fill: #2980b9;" text="Не выбран" />
+                </VBox>
+
+                <VBox spacing="8">
+                    <Label style="-fx-font-weight: bold;" text="Добавить новый материал:" />
+
+                    <GridPane hgap="10" vgap="8">
+                        <columnConstraints>
+                            <ColumnConstraints minWidth="100" />
+                            <ColumnConstraints minWidth="150" />
+                        </columnConstraints>
+
+                        <Label text="Название:" GridPane.columnIndex="0" GridPane.rowIndex="0" />
+                        <TextField fx:id="materialNameField" GridPane.columnIndex="1" GridPane.rowIndex="0" />
+
+<!--                        <Label text="Плотность:" GridPane.columnIndex="0" GridPane.rowIndex="1" />-->
+<!--                        <HBox spacing="5" GridPane.columnIndex="1" GridPane.rowIndex="1">-->
+<!--                            <TextField fx:id="materialDensityField" prefWidth="80" text="7850" />-->
+<!--                            <Label text="кг/м³" />-->
+<!--                        </HBox>-->
+
+                        <Label text="Предел прочности:" GridPane.columnIndex="0" GridPane.rowIndex="2" />
+                        <HBox spacing="5" GridPane.columnIndex="1" GridPane.rowIndex="2">
+                            <TextField fx:id="materialStrengthField" prefWidth="80" text="400" />
+                            <Label text="МПа" />
+                        </HBox>
+                  <rowConstraints>
+                     <RowConstraints />
+                     <RowConstraints />
+                     <RowConstraints />
+                  </rowConstraints>
+                    </GridPane>
+
+                    <Button fx:id="addMaterialButton" onAction="#handleAddMaterial" style="-fx-background-color: #27ae60; -fx-text-fill: white; -fx-font-weight: bold; -fx-pref-width: 200;" text="Добавить материал" />
+                </VBox>
+
+                <VBox spacing="8">
+                    <Label style="-fx-font-weight: bold;" text="Выбрать материал:" />
+                    <ComboBox fx:id="materialComboBox" onAction="#handleMaterialSelection" prefWidth="200" />
+                </VBox>
+            </VBox>
+
+<!--            <Label text="Параметры испытания:"-->
+<!--                   style="-fx-font-size: 16px; -fx-font-weight: bold;"/>-->
+
+            <VBox spacing="10" style="-fx-padding: 15; -fx-background-color: white; -fx-border-color: #ddd; -fx-border-radius: 5;">
+                <!-- Внутри панели испытания -->
+                <GridPane hgap="10" vgap="10">
+                    <columnConstraints>
+                        <ColumnConstraints minWidth="120" />
+                        <ColumnConstraints minWidth="150" />
+                    </columnConstraints>
+
+                    <!-- Диаметр, толщина -->
+                    <Label text="Диаметр трубы:" GridPane.columnIndex="0" GridPane.rowIndex="0" />
+                    <HBox spacing="5" GridPane.columnIndex="1" GridPane.rowIndex="0">
+                        <TextField fx:id="diameterField" onKeyReleased="#handleParameterChange" prefWidth="60" text="100" />
+                        <Label text="мм" />
+                    </HBox>
+                    <Label text="Толщина стенки:" GridPane.columnIndex="0" GridPane.rowIndex="1" />
+                    <HBox spacing="5" GridPane.columnIndex="1" GridPane.rowIndex="1">
+                        <TextField fx:id="thicknessField" onKeyReleased="#handleParameterChange" prefWidth="60" text="5" />
+                        <Label text="мм" />
+                    </HBox>
+               <rowConstraints>
+                  <RowConstraints />
+                  <RowConstraints />
+               </rowConstraints>
+                </GridPane>
+
+                <VBox spacing="8">
+                    <Label text="Целевое давление:" />
+                    <HBox alignment="CENTER_LEFT" spacing="10">
+                        <Button fx:id="decreasePressureButton" onAction="#handleDecreasePressure" style="-fx-font-weight: bold; -fx-min-width: 30; -fx-pref-height: 25;" text="-" />
+                        <Slider fx:id="pressureSlider" majorTickUnit="20" max="100" min="0" showTickLabels="true" showTickMarks="true" value="0" HBox.hgrow="ALWAYS" />
+                        <Button fx:id="increasePressureButton" onAction="#handleIncreasePressure" style="-fx-font-weight: bold; -fx-min-width: 30; -fx-pref-height: 25;" text="+" />
+                    </HBox>
+                    <Label fx:id="pressureLabel" style="-fx-font-weight: bold; -fx-text-fill: #2c3e50;" text="Целевое давление: 0.0 МПа" />
+                </VBox>
+
+                <VBox spacing="8" style="-fx-padding: 10; -fx-background-color: #f8f9fa; -fx-border-color: #e9ecef; -fx-border-radius: 3;">
+                    <Label style="-fx-font-weight: bold;" text="Результаты расчета:" />
+                    <Label fx:id="stressLabel" text="Напряжение: -- МПа" />
+                    <Label fx:id="safetyFactorLabel" text="Запас прочности: --" />
+                    <Label fx:id="failurePressureLabel" text="Давление разрушения: -- МПа" />
+                </VBox>
+
+                <HBox spacing="10">
+                    <Button fx:id="startTestButton" defaultButton="true" onAction="#handleStartTest" style="-fx-background-color: #3498db; -fx-text-fill: white; -fx-font-weight: bold; -fx-pref-width: 120;" text="Начать испытание" />
+                    <Button fx:id="stopTestButton" disable="true" onAction="#handleStopTest" style="-fx-background-color: #e74c3c; -fx-text-fill: white; -fx-font-weight: bold; -fx-pref-width: 80;" text="Остановить" />
+                    <Button fx:id="resetButton" onAction="#handleReset" style="-fx-background-color: #95a5a6; -fx-text-fill: white; -fx-pref-width: 60;" text="Сброс" />
+                </HBox>
+            </VBox>
+        </VBox>
+
+        <!-- Правая панель анимации -->
+        <VBox spacing="15" VBox.vgrow="ALWAYS">
+<!--            <Label text="Визуализация испытания:"-->
+<!--                   style="-fx-font-size: 16px; -fx-font-weight: bold;"/>-->
+
+            <Pane fx:id="animationPane" prefHeight="500" prefWidth="500" style="-fx-background-color: white; -fx-border-color: #ccc; -fx-border-width: 1; -fx-border-radius: 5;">
+
+                <!-- Основание стенда -->
+<!--                <Rectangle fx:id="base" x="150" y="400" width="200" height="20"-->
+<!--                           fill="#7f8c8d" stroke="#34495e"/>-->
+
+
+                <!-- Вертикальная труба -->
+                <Rectangle fx:id="pipe" fill="#B0B0B0" height="200" stroke="#2c3e50" strokeWidth="2" width="55" x="222.5" y="150" />
+
+                <!-- Вода в трубе -->
+                <Rectangle fx:id="pipeWater" fill="#3498db" height="200" opacity="0.8" width="50" x="225" y="150" />
+
+                <!-- Шток пресса -->
+                <Rectangle fx:id="pressRod" fill="#bdc3c7" height="30" layoutX="-1.0" layoutY="-41.0" stroke="#95a5a6" width="20" x="240" y="130" />
+
+                <!-- Пресс -->
+                <Rectangle fx:id="press" fill="#e74c3c" height="30" layoutY="20.0" stroke="#c0392b" width="50" x="225" y="100" />
+
+                <!-- Манометр -->
+                <Circle fx:id="pressureGauge" centerX="400" centerY="150" fill="white" radius="30" stroke="#34495e" strokeWidth="2" />
+                <Line fx:id="gaugeNeedle" startX="400" startY="150" endX="382.3"  endY="167.7"  stroke="#e74c3c" strokeWidth="2" />
+                <Circle fx:id="gaugeCenter" centerX="400" centerY="150" fill="#34495e" radius="3" />
+
+                <!-- Подписи -->
+                <Label layoutX="191.0" layoutY="93.0" style="-fx-font-size: 11px; -fx-text-fill: #2c3e50;" text="Пресс" />
+                <Label layoutX="98.0" layoutY="286.0" style="-fx-font-size: 11px; -fx-text-fill: #2c3e50;" text="Вода под давлением" />
+                <Label layoutX="203.0" layoutY="360.0" style="-fx-font-size: 11px; -fx-text-fill: #2c3e50;" text="Испытуемая труба" />
+                <Label layoutX="375.0" layoutY="196.0" style="-fx-font-size: 11px; -fx-text-fill: #2c3e50;" text="Манометр" />
+
+            </Pane>
+
+            <Label fx:id="resultLabel" prefWidth="500" style="-fx-font-size: 16px; -fx-font-weight: bold; -fx-text-alignment: center;" wrapText="true" />
+        </VBox>
+    </HBox>
+
+    <!-- Статусная строка -->
+    <HBox prefWidth="958.0" spacing="10" style="-fx-padding: 8; -fx-background-color: #34495e; -fx-border-radius: 3;">
+        <Label style="-fx-text-fill: white; -fx-font-size: 11px;" text="Формула расчета: σ = (P × d) / (2 × t), где P - давление (МПа), d - диаметр (мм), t - толщина стенки (мм)" />
+    </HBox>
+</VBox>
